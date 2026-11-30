@@ -71,9 +71,33 @@ endmodule
 
 
 
+// -------------------------------------------------------------------------
+// SELF-WRITING EXERCISE
+// -------------------------------------------------------------------------
 
+// Behavioral 2-input AND gate 
+module my_and (
+   input A, B,
+   output reg Y
+);
+   
+   always@(*)begin
+      Y = A & B;
+   end
+endmodule
 
+module top_system;
+   wire in_a;
+   wire in_b;
+   wire out_y;
 
+   my_and u_and_gate(
+   .A(in_a), 
+   .B(in_b), 
+   .Y(out_y)
+   );
+
+endmodule
 
 
 
