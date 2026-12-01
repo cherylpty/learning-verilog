@@ -49,8 +49,9 @@ module top;
  // Normally would require input / output (inter-chip connection)
  // but this example only has 1 chip
 
-// Must be declared as 'wire'
- wire a; 
+// 1. Declare signals to drive the inputs (reg) and monitor the outputs (wire)
+    // In a testbench, we declare inputs as 'reg' because we assign them inside procedural blocks
+ reg a; 
  wire y; 
 
 /*  Hierarchical Instantiation (Placing the chip on our board):
@@ -86,9 +87,10 @@ module my_and (
    end
 endmodule
 
+
 module top_system;
-   wire in_a;
-   wire in_b;
+   reg in_a;
+   reg in_b;
    wire out_y;
 
    my_and u_and_gate(
@@ -97,8 +99,38 @@ module top_system;
    .Y(out_y)
    );
 
+//Simulation stimulus block
+initial begin
+   //Create a wave change dump database file 
+   $dumpfile ("and_gate.vcd");
+   $dumpvars(0, top_system);
+
+   // $time is a built-in function that returns the current simulation time
+   $monitor ("Time = %0t | Inputs: A = %b , B = %b | Output: Y = %b", $time, in_a, in_b, out_y);
+
+   //Testing all combinations for AND 2-bit input
+   in_a = 0; in_b = 0; 
+   #10; //Wait 10 units
+
+   in_a = 0; in_b = 1; 
+   #10;
+
+   in_a = 1; in_b = 0; 
+   #10;
+
+   in_a = 1; in_b = 1; 
+   #10;
+
+   $finish;
+
+end 
 endmodule
 
-
+/* Run the following in terminal
+      Set-Location "D:\iverilog\VS Projects Verilog"
+      iverilog -o and_sim.vvp "L1_gate_system.v" -> Bundle output (-o) as.vvp from input .v
+      vvp "and_sim.vvp" -> Runs .vvp simulation
+      gtkwave "and_gate.vcd" -> Runs waveform
+*/
 
 
